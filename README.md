@@ -108,3 +108,24 @@ The local database is SQLite. Select a persistent production database and
 file-storage strategy for the chosen host before handling real production
 traffic; this repository does not assume a hosting provider or provision
 production infrastructure.
+
+
+## Render deployment
+
+Deploy the Django backend as a Render Web Service using the repository's `backend` directory as its root.
+
+- Build command: `pip install -r requirements.txt && python manage.py collectstatic --noinput`
+- Start command: `python manage.py migrate && gunicorn config.wsgi:application`
+- Health check path: `/api/health/`
+
+Configure these environment variables in Render (never commit secrets):
+
+- `DJANGO_DEBUG=false`
+- `DJANGO_SECRET_KEY`: generate a strong random value in Render.
+- `DATABASE_URL`: Render PostgreSQL **internal** connection URL.
+- `CORS_ALLOWED_ORIGINS`: exact HTTPS Vercel frontend origin.
+- `CSRF_TRUSTED_ORIGINS`: exact HTTPS Vercel frontend origin.
+- `GITHUB_USERNAME=Kowshik-bh18`
+- `DJANGO_TRUST_PROXY_SSL=true`
+
+The settings automatically allow Render's `RENDER_EXTERNAL_HOSTNAME`. After the first deploy, run `python manage.py migrate` if it was not run by the start command, then run `python manage.py seed_portfolio` once in the Render Shell. Do not run the seed command on every deploy because it resets selected portfolio records.
