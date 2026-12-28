@@ -225,3 +225,9 @@ def github_sync_api(request):
         return Response({'synced': count})
     except requests.RequestException as exc:
         return Response({'detail': str(exc)}, status=502)
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def health_api(request):
+    return Response({"status": "ok"})
