@@ -967,3 +967,148 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @media (prefers-reduced-motion: reduce) {
   .back-to-top, .latest-answer { transition: none; animation: none; }
 }
+
+
+/* KOWSHIK.OS — balanced editorial layout, purposeful motion and AI guide */
+.site-footer {
+  display: block !important;
+  width: min(100% - 64px, 1480px);
+  max-width: 1480px;
+  margin: 84px auto 0;
+  padding: clamp(48px, 6vw, 88px) clamp(28px, 5vw, 76px) 24px;
+}
+.footer-main {
+  display: grid !important;
+  width: 100%;
+  grid-template-columns: minmax(0, 1.1fr) minmax(360px, .9fr);
+  gap: clamp(48px, 8vw, 132px);
+  align-items: start;
+}
+.footer-brand-block { max-width: 720px; }
+.footer-brand-block h2 { max-width: 12ch; font-size: clamp(48px, 5.3vw, 76px); line-height: .98; }
+.footer-summary { max-width: 48ch; font-size: 13px; }
+.footer-connect { min-width: 0; padding-top: 20px; }
+.footer-links { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+.footer-links a { min-height: 88px; padding: 16px 18px; grid-template-columns: 30px minmax(0,1fr); }
+.footer-links a span { font-size: 13px; }
+.footer-links a small { font-size: 9px; }
+.footer-location { margin-top: 24px; font-size: 10px; }
+.footer-bottom { margin-top: 22px; min-height: 44px; }
+.hero-section {
+  width: 100%;
+  max-width: none;
+  min-height: min(820px, calc(100svh - 82px));
+  padding: clamp(116px, 13vh, 160px) max(5vw, calc((100vw - 1480px)/2)) clamp(76px, 9vh, 116px);
+  background:
+    radial-gradient(ellipse at 78% 32%, rgba(112, 91, 242, .19), transparent 34%),
+    radial-gradient(ellipse at 56% 82%, rgba(51, 195, 211, .09), transparent 34%),
+    linear-gradient(115deg, rgba(9,10,27,.2), rgba(16,17,42,.12));
+}
+.hero-grid {
+  max-width: 1480px;
+  grid-template-columns: minmax(0, 1fr) minmax(430px, .9fr);
+  gap: clamp(56px, 8vw, 140px);
+}
+.hero-copy { max-width: 760px; }
+.hero-copy h1 { max-width: none; font-size: clamp(76px, 8.4vw, 128px); letter-spacing: -.085em; }
+.hero-copy h2 { max-width: 28ch; font-size: clamp(22px, 2.25vw, 32px); }
+.hero-description { max-width: 54ch; font-size: 16px; }
+.representative {
+  width: min(100%, 560px);
+  height: 540px;
+  justify-self: center;
+  border-radius: 30px;
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(143,233,242,.14), transparent 48%),
+    radial-gradient(ellipse at 78% 78%, rgba(153,129,255,.2), transparent 52%),
+    linear-gradient(145deg, rgba(24,27,60,.9), rgba(9,12,29,.92));
+  border-color: rgba(175,166,255,.22);
+}
+.representative::after {
+  content: "AI · CLOUD · PLATFORM ENGINEERING";
+  position: absolute; right: 24px; top: 25px;
+  color: rgba(192,190,238,.62); font: 8px 'Consolas',monospace; letter-spacing: .18em;
+}
+.portrait-float { width: 300px; height: 360px; }
+.portrait-card { width: 278px; height: 340px; box-shadow: 0 28px 75px rgba(0,0,0,.46), 0 0 48px rgba(143,129,255,.14); }
+.portrait-card img { object-position: center 24%; }
+.portrait-chip { border-color: rgba(143,233,242,.28); background: rgba(13,16,39,.82); box-shadow: 0 14px 40px rgba(0,0,0,.25); }
+.hero-section .status-pill { border-color: rgba(143,233,242,.25); background: rgba(18,21,49,.5); }
+.hero-section .status-pill i { background: #8fe9a9; }
+.hero-actions .primary-button { border-radius: 9px; background: linear-gradient(110deg,#dcd8ff,#a99cff 55%,#8fe9f2); color: #111326; box-shadow: 0 14px 38px rgba(127,109,255,.18); }
+.hero-actions .text-button { border-bottom: 1px solid rgba(143,233,242,.3); padding: 14px 0; }
+.about-section, .work-section, .experience-section, .skills-section, .certifications-section, .engineering-lab-section {
+  position: relative;
+  isolation: isolate;
+}
+.about-section::before, .work-section::before, .experience-section::before, .skills-section::before, .certifications-section::before, .engineering-lab-section::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  width: 420px; height: 300px; top: 12%; right: -110px; border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(122,105,255,.09), rgba(82,205,220,.035) 42%, transparent 72%);
+  filter: blur(16px);
+}
+.section-heading, .certifications-heading, .engineering-path-step, .footer-brand-block, .footer-connect {
+  opacity: 0; transform: translate3d(0,26px,0);
+  transition: opacity .8s cubic-bezier(.2,.72,.2,1), transform .8s cubic-bezier(.2,.72,.2,1);
+}
+.section-heading.visible, .certifications-heading.visible, .engineering-path-step.visible, .footer-brand-block.visible, .footer-connect.visible {
+  opacity: 1; transform: translate3d(0,0,0);
+}
+.engineering-path-step:nth-child(1) { transition-delay: 80ms; }
+.engineering-path-step:nth-child(3) { transition-delay: 180ms; }
+.engineering-path-step:nth-child(5) { transition-delay: 280ms; }
+.kowshik-agent {
+  position: fixed; z-index: 1200; right: clamp(18px, 2.5vw, 42px); bottom: 92px;
+  width: min(390px, calc(100vw - 36px)); padding: 18px;
+  border: 1px solid rgba(169,156,255,.32); border-radius: 18px;
+  background: linear-gradient(135deg, rgba(22,24,54,.97), rgba(9,13,31,.98));
+  box-shadow: 0 24px 80px rgba(0,0,0,.5), 0 0 44px rgba(126,108,255,.16);
+  backdrop-filter: blur(22px); opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translate3d(0,18px,0) scale(.97);
+  transition: opacity .45s ease, transform .45s cubic-bezier(.2,.72,.2,1), visibility .45s;
+}
+.kowshik-agent.is-visible { opacity: 1; visibility: visible; pointer-events: auto; transform: translate3d(0,0,0) scale(1); }
+.agent-dismiss {
+  position: absolute; top: 9px; right: 10px; width: 28px; height: 28px;
+  border: 1px solid rgba(255,255,255,.12); border-radius: 50%; background: rgba(255,255,255,.05);
+  color: #b9b6d9; font-size: 18px; cursor: pointer;
+}
+.agent-nudge { display: grid; grid-template-columns: 72px minmax(0,1fr); gap: 14px; align-items: center; padding-right: 20px; }
+.agent-nudge img { width: 72px; height: 78px; object-fit: cover; object-position: center 22%; border-radius: 12px; border: 1px solid rgba(143,233,242,.35); box-shadow: 0 8px 26px rgba(0,0,0,.35); }
+.agent-nudge-kicker { display: flex; align-items: center; gap: 7px; color: #8fe9f2; font: 8px 'Consolas',monospace; letter-spacing: .13em; }
+.agent-nudge-kicker i { width: 6px; height: 6px; border-radius: 50%; background: #8fe9a9; box-shadow: 0 0 10px #8fe9a9; }
+.agent-nudge-copy p { margin: 9px 0 0; color: #f0efff; font-size: 14px; line-height: 1.45; }
+.agent-nudge-actions { display: flex; align-items: center; gap: 14px; margin: 16px 0 0 86px; }
+.agent-ask { border: 0; border-radius: 8px; padding: 10px 13px; background: linear-gradient(105deg,#b8adff,#8fe9f2); color: #111326; font-size: 10px; font-weight: 700; cursor: pointer; }
+.agent-ask span { margin-left: 9px; }
+.agent-later { border: 0; background: transparent; color: #8f91b3; font-size: 10px; cursor: pointer; }
+.back-to-top { bottom: 26px; right: 26px; }
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: minmax(0,1fr) minmax(320px,.9fr); gap: 28px; }
+  .representative { height: 450px; }
+  .portrait-float { transform: scale(.88); }
+  .footer-main { grid-template-columns: minmax(0,1fr) minmax(300px,.9fr); gap: 34px; }
+}
+@media (max-width: 760px) {
+  .site-footer { width: calc(100% - 28px); margin-top: 48px; padding: 48px 20px 20px; }
+  .footer-main { grid-template-columns: minmax(0,1fr); gap: 30px; }
+  .footer-brand-block h2 { font-size: clamp(42px,11vw,58px); }
+  .footer-connect { padding-top: 0; }
+  .hero-section { min-height: 0; padding: 104px 18px 64px; }
+  .hero-grid { grid-template-columns: minmax(0,1fr); gap: 36px; }
+  .hero-copy h1 { font-size: clamp(64px,14vw,88px); }
+  .representative { width: min(100%,440px); height: 420px; }
+  .portrait-float { transform: scale(.82); }
+  .portrait-chip--top { right: 8px; top: 58px; }
+  .portrait-chip--bottom { left: 8px; bottom: 70px; }
+  .agent-label { left: 12px; bottom: 14px; }
+  .chat-launch { right: 12px; bottom: 14px; }
+  .kowshik-agent { right: 12px; bottom: 78px; padding: 14px; }
+  .agent-nudge { grid-template-columns: 60px minmax(0,1fr); gap: 11px; }
+  .agent-nudge img { width: 60px; height: 66px; }
+  .agent-nudge-actions { margin-left: 71px; }
+  .footer-links a { min-height: 74px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kowshik-agent, .section-heading, .certifications-heading, .engineering-path-step, .footer-brand-block, .footer-connect { transition: none !important; transform: none !important; }
+}
