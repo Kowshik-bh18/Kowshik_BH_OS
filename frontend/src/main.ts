@@ -123,8 +123,6 @@ const state = {
 
 let cleanupHeroScene: (() => void) | null = null
 let updateHeroMood: (status: string) => void = () => undefined
-let cleanupCertificationScene: (() => void) | null = null
-let updateCertificationMood: (status: string) => void = () => undefined
 let cleanupPortraitTilt: (() => void) | null = null
 
 async function fetchJson(path: string) {
@@ -341,30 +339,10 @@ async function initializeHeroScene() {
   }
 }
 
-async function initializeCertificationScene() {
-  const canvas = document.querySelector<HTMLCanvasElement>('#certification-canvas')
-  const host = canvas?.parentElement
-  if (!canvas || !host) return
-
-  try {
-    const { mountCertificationScene } = await import('./certificationScene')
-    if (!canvas.isConnected) return
-    const scene = mountCertificationScene(canvas, host)
-    cleanupCertificationScene = scene.cleanup
-    updateCertificationMood = scene.setMood
-    updateCertificationMood(state.orbState)
-    host.classList.add('cert-webgl-ready')
-  } catch (error) {
-    canvas.hidden = true
-    console.warn('3D certification journey unavailable; using the accessible fallback.', error)
-  }
-}
 
 function render() {
   cleanupHeroScene?.()
   cleanupHeroScene = null
-  cleanupCertificationScene?.()
-  cleanupCertificationScene = null
   cleanupPortraitTilt?.()
   cleanupPortraitTilt = null
   const p = state.profile
