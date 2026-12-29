@@ -40,9 +40,9 @@ class PortfolioAgent:
         history = history or []
         text = message.strip().lower()
         short_follow_up = (
-            len(text.split()) <= 7
-            or re.search(r'\\b(it|that|those|them|there|same|more|also|why|how)\\b', text)
-            or re.match(r'^(and|what about|tell me more|go deeper|continue|why|how)\\b', text)
+            len(text.split()) <= 2
+            or re.search(r'\b(it|that|those|them|there|same|more|also|why|how)\b', text)
+            or re.match(r'^(and|what about|tell me more|go deeper|continue|why|how)\b', text)
         )
         if short_follow_up:
             previous_user = next((
@@ -50,7 +50,7 @@ class PortfolioAgent:
                 if item.get('role') == 'user' and item.get('content')
             ), '')
             if previous_user:
-                return f'{previous_user}\\nFollow-up: {message}'
+                return f'{previous_user}\nFollow-up: {message}'
         return message
 
     def classify(self, message):
