@@ -44,3 +44,6 @@ admin.site.register([Experience, Education, Skill, Certification])
 admin.site.register([VisitorSession, Conversation, ConversationMessage, Notification])
 
 # Register your models here.
+
+from .models import KnowledgeDocument
+admin.site.register(KnowledgeDocument)
