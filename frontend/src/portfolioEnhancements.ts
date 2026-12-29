@@ -85,6 +85,7 @@ function addHeroBanner() {
   const frame = document.createElement('div')
   frame.className = 'hero-banner-frame reveal'
   frame.innerHTML = '<img class="hero-banner-image" src="/kowshik-banner.webp" alt="Kowshik B H — Software Developer, Cloud, DevOps, Platform and AI" fetchpriority="high"><span class="hero-banner-caption">ENGINEERING / CLOUD-NATIVE / APPLIED AI</span>'
+  frame.querySelector('img')?.addEventListener('error', () => frame.remove(), { once: true })
   hero.insertBefore(frame, grid)
   const name = document.querySelector<HTMLElement>('.hero-copy h1')
   const headline = document.querySelector<HTMLElement>('.hero-copy h2')
@@ -163,7 +164,7 @@ function addResumeAndCollaborationActions() {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-chat-action]')
     if (!button) return
     const action = button.dataset.chatAction
-    if (action === 'resume') window.open('/kowshik-resume.pdf', '_blank', 'noopener,noreferrer')
+    if (action === 'resume') askPortfolio('Prepare a recruiter-ready profile brief from Kowshik’s verified resume: education, Guidewire and Edufu internships, technical skills, CKA and CKAD certifications, projects and research publication. Keep it concise, factual and distinguish hands-on experience from familiarity.')
     if (action === 'projects') askPortfolio('Give me a guided deep dive into Kowshik’s most relevant projects. Explain the problem, architecture, technology choices and trade-offs using only verified portfolio details.')
     if (action === 'collab') {
       const category = document.querySelector<HTMLSelectElement>('#opportunity-form select[name="category"]')
