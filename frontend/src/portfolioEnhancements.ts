@@ -75,24 +75,19 @@ function addVisitorModes() {
 }
 
 function addCompanion() {
-  if (document.querySelector('#kowshik-companion')) return
-  const companion = document.createElement('aside')
-  companion.id = 'kowshik-companion'
-  companion.className = 'kowshik-companion'
-  companion.setAttribute('aria-label', 'Kowshik AI portfolio guide')
+  const companion = document.querySelector<HTMLElement>('#kowshik-agent')
+  if (!companion || companion.dataset.enhanced === 'true') return
+  companion.dataset.enhanced = 'true'
+  companion.classList.add('kowshik-companion')
   const question = questionBank[Math.floor(Math.random() * questionBank.length)]
-  companion.innerHTML = `
-    <button class="companion-close" type="button" aria-label="Dismiss guide">×</button>
-    <div class="companion-head">
-      <img src="/kowshik-portrait.webp" alt="Kowshik B H" loading="lazy">
-      <div><span class="companion-kicker"><i></i> KOWSHIK.AI · PORTFOLIO GUIDE</span>
-      <strong>Hey, curious visitor.</strong><p>${question.text}</p></div>
-    </div>
-    <div class="companion-actions">
-      <button class="companion-primary" type="button">Explore with AI <span>↗</span></button>
-      <button class="companion-later" type="button">Maybe later</button>
-    </div>`
-  document.body.append(companion)
+  const questionNode = companion.querySelector<HTMLElement>('#agent-nudge-question')
+  if (questionNode) questionNode.textContent = question.text
+  companion.querySelector('.agent-dismiss')?.classList.add('companion-close')
+  companion.querySelector('.agent-nudge')?.classList.add('companion-head')
+  companion.querySelector('.agent-nudge-kicker')?.classList.add('companion-kicker')
+  companion.querySelector('.agent-ask')?.classList.add('companion-primary')
+  companion.querySelector('.agent-later')?.classList.add('companion-later')
+
   const dismiss = () => {
     companion.classList.remove('is-visible')
     try { sessionStorage.setItem('kbh-companion-dismissed', '1') } catch { /* storage may be disabled */ }
