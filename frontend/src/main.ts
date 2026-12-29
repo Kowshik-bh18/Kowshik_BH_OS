@@ -211,10 +211,10 @@ function safeUrl(value: string) {
   }
 }
 
-function certificationCard(certification: Certification, acronym: 'CKA' | 'CKAD') {
+function certificationCard(certification: Certification, acronym: 'CKA' | 'CKAD', index = 0) {
   const credentialUrl = safeUrl(certification.credential_url)
   const badgeUrl = safeUrl(certification.badge_image_url)
-  return `<article class="credential-card credential-card--${acronym.toLowerCase()}">
+  return `<article class="credential-card reveal credential-card--${acronym.toLowerCase()}" style="--delay:${index * 140}ms" data-credential="${acronym}">
     <div class="credential-badge">
       ${badgeUrl ? `<img src="${badgeUrl}" alt="${acronym} digital badge" loading="lazy" decoding="async">` : `<span>${acronym}</span>`}
       <span class="credential-check">✓ VERIFIED</span>
@@ -375,8 +375,8 @@ function render() {
   const categories = [...new Set(state.skills.map(skill => skill.category))]
   const certifications = [...state.certifications]
     .sort((left, right) => Number(/\bCKAD\b/i.test(left.name)) - Number(/\bCKAD\b/i.test(right.name)))
-    .map(certification =>
-      certificationCard(certification, /\bCKAD\b/i.test(certification.name) ? 'CKAD' : 'CKA')
+    .map((certification, index) =>
+      certificationCard(certification, /\bCKAD\b/i.test(certification.name) ? 'CKAD' : 'CKA', index)
     ).join('')
   const skillGroups = categories.map(category => {
     const skills = state.skills.filter(skill => skill.category === category)
@@ -551,10 +551,28 @@ function render() {
       </section>
     </main>
 
-    <footer id="connect">
-      <div><span class="footer-mark">KBH</span><p>Building the future, one reliable system at a time.</p></div>
-      <div class="footer-links"><a href="${safeUrl(p.linkedin_url)}" target="_blank" rel="noreferrer">${icon('linkedin')} LinkedIn</a><a href="${safeUrl(p.github_url)}" target="_blank" rel="noreferrer">${icon('github')} GitHub</a><a href="${safeUrl(p.leetcode_url)}" target="_blank" rel="noreferrer">LeetCode ↗</a><a href="mailto:${escapeHtml(p.email)}">${icon('mail')} Email</a></div>
-      <div class="footer-bottom"><span>© ${new Date().getFullYear()} Kowshik B H</span><a href="#top">Back to top ↑</a></div>
+    <footer id="connect" class="site-footer">
+      <div class="footer-glow" aria-hidden="true"></div>
+      <div class="footer-main">
+        <div class="footer-brand-block">
+          <a class="footer-brand" href="#top" aria-label="Back to top"><span>KB</span><b>H</b></a>
+          <p class="footer-overline">ENGINEER · BUILDER · CONTINUOUS LEARNER</p>
+          <h2>Let's build something<br><em>that matters.</em></h2>
+          <p class="footer-summary">Software engineering, cloud-native platforms, DevOps automation and agentic AI — grounded in curiosity and built for real-world impact.</p>
+          <a class="footer-contact" href="mailto:${escapeHtml(p.email)}">Start a conversation ${icon('arrow')}</a>
+        </div>
+        <div class="footer-connect">
+          <span class="footer-overline">FIND ME AROUND THE WEB</span>
+          <div class="footer-links">
+            <a href="${safeUrl(p.github_url)}" target="_blank" rel="noreferrer">${icon('github')}<span>GitHub</span><small>Code & experiments ↗</small></a>
+            <a href="${safeUrl(p.linkedin_url)}" target="_blank" rel="noreferrer">${icon('linkedin')}<span>LinkedIn</span><small>Professional network ↗</small></a>
+            <a href="${safeUrl(p.leetcode_url)}" target="_blank" rel="noreferrer"><b class="footer-link-mark">⌘</b><span>LeetCode</span><small>Problem solving ↗</small></a>
+            <a href="mailto:${escapeHtml(p.email)}">${icon('mail')}<span>Email</span><small>Direct contact ↗</small></a>
+          </div>
+          <div class="footer-location"><i></i> Based in ${escapeHtml(p.location)} <span>·</span> Open to meaningful opportunities</div>
+        </div>
+      </div>
+      <div class="footer-bottom"><span>© ${new Date().getFullYear()} KOWSHIK B H. ALL RIGHTS RESERVED.</span><span>Designed with intent. Engineered with care.</span><a href="#top">BACK TO TOP ↑</a></div>
     </footer>
   `
   renderProjectFilters()
@@ -771,7 +789,7 @@ function bindInteractions() {
       if (entry.isIntersecting) entry.target.classList.add('visible')
     })
   }, { threshold: 0.12 })
-  document.querySelectorAll('.reveal, .timeline-item, .skill-group').forEach(element => observer.observe(element))
+  document.querySelectorAll('.reveal, .timeline-item, .skill-group, .cert-stage, .cert-goal-callout, .cert-ai-panel, .about-copy, .opportunity-copy, .opportunity-form, .engineering-lab-heading, .lab-panel').forEach(element => observer.observe(element))
   observeProjectCards()
 }
 
