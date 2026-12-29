@@ -175,3 +175,26 @@ class AgentExecution(models.Model):
         return f'{self.intent} · {self.outcome} · {self.created_at:%Y-%m-%d %H:%M}'
 
 # Create your models here.
+
+
+class KnowledgeDocument(models.Model):
+    """Searchable, owner-curated portfolio knowledge stored in the primary database."""
+
+    source_type = models.CharField(max_length=40)
+    source_key = models.CharField(max_length=180)
+    title = models.CharField(max_length=240)
+    content = models.TextField()
+    tags = models.JSONField(default=list, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['source_type', 'title']
+        constraints = [
+            models.UniqueConstraint(fields=['source_type', 'source_key'], name='uniq_knowledge_source'),
+        ]
+        indexes = [
+            models.Index(fields=['source_type'], name='knowledge_source_type'),
+        ]
+
+    def __str__(self):
+        return f'{self.source_type}: {self.title}'
