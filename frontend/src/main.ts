@@ -114,7 +114,17 @@ const state = {
     { name: 'Amazon Bedrock', category: 'AI & Agents', level: 82 },
   ] as Skill[],
   messages: [] as { role: 'visitor' | 'assistant'; content: string }[],
-  sessionKey: crypto.randomUUID().toString(),
+  sessionKey: (() => {
+    try {
+      const existing = sessionStorage.getItem('kbh-ai-session')
+      if (existing) return existing
+      const key = crypto.randomUUID()
+      sessionStorage.setItem('kbh-ai-session', key)
+      return key
+    } catch {
+      return crypto.randomUUID()
+    }
+  })(),
   orbState: 'idle',
   projectQuery: '',
   projectCategory: 'All',
