@@ -238,3 +238,5 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .stack-group,.stack-item { transition:none; }
 }
+
+.skill-grid[hidden] { display:none !important; }
