@@ -222,9 +222,22 @@ class PortfolioAgent:
             education_line = ""
             if education:
                 education_line = f" He earned his {education.degree} from {education.institution}, with a 9.03 CGPA."
+            skills = ', '.join(Skill.objects.values_list('name', flat=True)[:12])
+            credentials = ', '.join(
+                item.name for item in Certification.objects.all()
+            )
+            project_names = ', '.join(item.name for item in relevant[:3])
+            skills_line = f" His technical toolkit includes {skills}." if skills else ""
+            credentials_line = f" His verified credentials include {credentials}." if credentials else ""
+            projects_line = f" Relevant projects include {project_names}." if project_names else ""
+            context_line = (
+                f" {profile.ai_personalization_context}"
+                if profile and profile.ai_personalization_context else ""
+            )
             return (
                 f"{name} is a Computer Science graduate focused on scalable software, cloud engineering, "
                 f"DevOps, and agentic AI applications.{experience_line}{education_line}"
+                f"{skills_line}{credentials_line}{projects_line}{context_line}"
             )
 
         if persona == 'recruiter':
