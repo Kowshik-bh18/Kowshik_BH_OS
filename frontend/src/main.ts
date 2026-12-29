@@ -503,17 +503,15 @@ function render() {
         <div class="certifications-content">
           <p class="eyebrow">Proof of practice · path to security</p>
           <div class="certifications-heading">
-            <div><h2>Certified to build.<br>Ready to secure.</h2><p>Two verified Kubernetes credentials, with the next challenge already in sight.</p></div>
-            <span class="cert-3d-tag"><i></i> Interactive 3D path</span>
+            <div><h2>Learn. Operate.<br>Secure.</h2><p>A practical progression through Kubernetes application delivery, cluster operations, and security.</p></div>
+            <span class="cert-3d-tag"><i></i> Engineering progression</span>
           </div>
-          <div class="cert-stage" id="certification-visual" data-ai-state="Listening" role="img" aria-label="Interactive Three.js visualization of the Kubernetes journey: CKAD and CKA earned, CKS next">
-            <canvas id="certification-canvas" aria-hidden="true"></canvas>
-            <div class="cert-stage-fallback" aria-hidden="true">
-              <span>CKAD <small>APPLICATIONS</small></span><i>→</i>
-              <span>CKA <small>CLUSTERS</small></span><i>→</i>
-              <span>CKS <small>SECURITY · NEXT</small></span>
-            </div>
-            <div class="cert-stage-caption"><span>POINTER-RESPONSIVE 3D JOURNEY</span><b>Application <i>→</i> Administration <i>→</i> Security</b></div>
+          <div class="engineering-path" aria-label="Kubernetes learning progression">
+            <article class="engineering-path-step is-complete"><span class="path-step-number">01</span><div class="path-step-icon">⌘</div><span class="path-step-state">VERIFIED</span><h3>Build applications</h3><p>CKAD · Workloads, configuration, services, and application troubleshooting.</p></article>
+            <div class="engineering-path-link" aria-hidden="true"><i></i></div>
+            <article class="engineering-path-step is-complete"><span class="path-step-number">02</span><div class="path-step-icon">⌁</div><span class="path-step-state">VERIFIED</span><h3>Operate clusters</h3><p>CKA · Cluster architecture, scheduling, networking, storage, and maintenance.</p></article>
+            <div class="engineering-path-link is-next" aria-hidden="true"><i></i></div>
+            <article class="engineering-path-step is-next"><span class="path-step-number">03</span><div class="path-step-icon">◇</div><span class="path-step-state">NEXT CHALLENGE</span><h3>Secure workloads</h3><p>CKS · Runtime security, hardening, supply-chain security, and threat detection.</p></article>
           </div>
           <div class="certification-badges">${certifications}</div>
           <div class="cert-goal-callout"><span class="cert-goal-mark">CKS</span><div><span>NEXT LEARNING GOAL</span><h3>Certified Kubernetes Security Specialist</h3><p>Building toward deeper Kubernetes security expertise. This is a goal, not a completed certification.</p></div></div>
@@ -572,8 +570,9 @@ function render() {
           <div class="footer-location"><i></i> Based in ${escapeHtml(p.location)} <span>·</span> Open to meaningful opportunities</div>
         </div>
       </div>
-      <div class="footer-bottom"><span>© ${new Date().getFullYear()} KOWSHIK B H. ALL RIGHTS RESERVED.</span><span>Designed with intent. Engineered with care.</span><a href="#top">BACK TO TOP ↑</a></div>
+      <div class="footer-bottom"><span>© ${new Date().getFullYear()} KOWSHIK B H. ALL RIGHTS RESERVED.</span><span>Designed with intent. Engineered with care.</span></div>
     </footer>
+    <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top">↑<span>TOP</span></button>
   `
   renderProjectFilters()
   renderProjectResults()
@@ -581,7 +580,6 @@ function render() {
   if (engineeringLab) mountEngineeringLab(engineeringLab, state.projects, state.skills)
   initializeHeroScene()
   cleanupPortraitTilt = initializePortraitTilt()
-  initializeCertificationScene()
   bindInteractions()
 }
 
@@ -618,7 +616,6 @@ function setOrbStatus(status: string) {
   document.querySelector('#representative')?.setAttribute('data-state', status)
   document.querySelector('#certification-visual')?.setAttribute('data-ai-state', status)
   updateHeroMood(status)
-  updateCertificationMood(status)
 }
 
 async function sendMessage(message: string, displayMessage = message) {
@@ -657,6 +654,8 @@ async function sendMessage(message: string, displayMessage = message) {
         : ''
     document.getElementById(pendingId)?.remove()
     messages.insertAdjacentHTML('beforeend', assistantMessage(answer, aiNotice))
+    const latestAnswer = messages.querySelector<HTMLElement>('.message.assistant:last-of-type')
+    latestAnswer?.classList.add('latest-answer')
     if (certificationAnswer) {
       certificationAnswer.innerHTML = `${aiNotice ? `<p class="message-status">${escapeHtml(aiNotice)}</p>` : ''}${renderMarkdown(answer)}`
     }
@@ -685,6 +684,8 @@ async function sendMessage(message: string, displayMessage = message) {
     if (tourButton) tourButton.disabled = false
     input.focus()
     messages.scrollTop = messages.scrollHeight
+    const answerToReveal = messages.querySelector<HTMLElement>('.message.assistant:last-of-type')
+    answerToReveal?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     setTimeout(() => setOrbStatus('Listening'), 1200)
   }
 }
@@ -711,6 +712,11 @@ function bindInteractions() {
   })
   document.querySelectorAll('.nav-links a').forEach(link => link.addEventListener('click', () => document.querySelector('.nav-links')?.classList.remove('open')))
   document.querySelector('#chat-launch')?.addEventListener('click', () => document.querySelector('#chat')?.scrollIntoView({ behavior: 'smooth' }))
+  const backToTop = document.querySelector<HTMLButtonElement>('#back-to-top')
+  const updateBackToTop = () => backToTop?.classList.toggle('is-visible', window.scrollY > 420)
+  window.addEventListener('scroll', updateBackToTop, { passive: true })
+  updateBackToTop()
+  backToTop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }))
   document.querySelector<HTMLButtonElement>('#cert-ai-button')?.addEventListener('click', () => {
     sendMessage('Explain how my verified CKA and CKAD credentials connect to my next CKS goal.')
   })
