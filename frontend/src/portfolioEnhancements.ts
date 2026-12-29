@@ -6,6 +6,8 @@ const questionBank = [
   { text: 'Want to explore a project and the engineering decisions behind it?', prompt: 'Show me Kowshik’s strongest projects and explain their architecture, trade-offs and technologies using verified information.' },
 ]
 let companionShown = false
+let revealObserver: IntersectionObserver | null = null
+const observedRevealElements = new WeakSet<Element>()
 
 function askPortfolio(prompt: string) {
   const input = document.querySelector<HTMLInputElement>('#chat-input')
@@ -147,14 +149,18 @@ function revealOnScroll() {
     elements.forEach(element => element.classList.add('visible'))
     return
   }
-  const observer = new IntersectionObserver(entries => {
+  if (!revealObserver) revealObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (!entry.isIntersecting) return
       entry.target.classList.add('visible')
-      observer.unobserve(entry.target)
+      revealObserver?.unobserve(entry.target)
     })
   }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' })
-  elements.forEach(element => observer.observe(element))
+  elements.forEach(element => {
+    if (observedRevealElements.has(element)) return
+    observedRevealElements.add(element)
+    revealObserver?.observe(element)
+  })
 }
 
 function enhance() {
