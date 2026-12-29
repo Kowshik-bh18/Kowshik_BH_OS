@@ -1,3 +1,4 @@
+import './portfolio-enhancements.css'
 const questionBank = [
   { text: 'Want to see how I build Kubernetes platforms and automate deployments?', prompt: 'Walk me through Kowshik’s Kubernetes, cloud and DevOps experience with concrete portfolio evidence.' },
   { text: 'Curious how I use AI agents beyond a basic chatbot?', prompt: 'Explain Kowshik’s hands-on AI agent engineering skills, including LangGraph, MCP, RAG and tool orchestration. Distinguish implemented work from explored technologies.' },
