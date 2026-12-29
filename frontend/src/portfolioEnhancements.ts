@@ -21,38 +21,75 @@ function askPortfolio(prompt: string) {
 
 function addAiSkillStory() {
   const host = document.querySelector<HTMLElement>('.skills-content')
-  if (!host || host.querySelector('.ai-capability-story')) return
+  if (!host || host.querySelector('.engineering-stack')) return
+  host.querySelector('.skill-grid')?.setAttribute('hidden', 'true')
   const section = document.createElement('section')
-  section.className = 'ai-capability-story reveal'
+  section.className = 'engineering-stack reveal'
+  const groups = [
+    {
+      number: '01', title: 'AI & agent engineering', note: 'From retrieval to tool-using workflows',
+      tone: 'ai', skills: [
+        ['LangChain','langchain','Applied'],['LangGraph','langgraph','Applied'],['RAG','','Applied'],
+        ['MCP','modelcontextprotocol','Working knowledge'],['Prompt engineering','', 'Applied'],
+        ['Ollama','ollama','Hands-on'],['Amazon Bedrock','amazonwebservices','Working knowledge'],
+        ['LangSmith','langchain','Exploring'],['AgentCore','amazonwebservices','Exploring']
+      ]
+    },
+    {
+      number: '02', title: 'Cloud-native & platform', note: 'Operating, automating and shipping infrastructure',
+      tone: 'cloud', skills: [
+        ['Kubernetes','kubernetes','Certified · CKA / CKAD'],['Docker','docker','Hands-on'],
+        ['AWS','amazonwebservices','Hands-on'],['Terraform','terraform','Working knowledge'],
+        ['GitHub Actions','githubactions','Hands-on'],['Linux','linux','Hands-on']
+      ]
+    },
+    {
+      number: '03', title: 'Backend & data', note: 'Building APIs and dependable application services',
+      tone: 'backend', skills: [
+        ['Python','python','Hands-on'],['Java','openjdk','Working knowledge'],
+        ['JavaScript','javascript','Hands-on'],['Go','go','Working knowledge'],
+        ['Django','django','Hands-on'],['FastAPI','fastapi','Hands-on'],
+        ['PostgreSQL','postgresql','Hands-on'],['MySQL','mysql','Working knowledge']
+      ]
+    }
+  ]
+  const icon = (slug: string, name: string) => slug
+    ? `<img loading="lazy" src="https://cdn.simpleicons.org/${slug}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'"><span class="stack-icon-fallback" aria-hidden="true">${name.slice(0,2).toUpperCase()}</span>`
+    : `<span class="stack-icon-fallback stack-icon-fallback--text" aria-hidden="true">${name.slice(0,2).toUpperCase()}</span>`
   section.innerHTML = `
-    <div class="ai-capability-heading">
-      <span class="eyebrow">AI ENGINEERING · PRACTICAL TOOLKIT</span>
-      <h3>From model calls to systems that can act.</h3>
-      <p>A clear view of the AI stack Kowshik has worked with and the areas he is actively exploring.</p>
+    <div class="stack-intro">
+      <div><span class="stack-kicker">THE ENGINEERING TOOLBOX / 2026</span><h3>Tools are only the start.<br><em>Systems are the craft.</em></h3></div>
+      <p>A practical map of the technologies used across software, cloud-native engineering and AI. Labels distinguish hands-on work from working knowledge and active exploration.</p>
     </div>
-    <div class="ai-capability-columns">
-      <article class="ai-capability-card ai-capability-card--built">
-        <span class="ai-capability-status">IMPLEMENTED / HANDS-ON</span>
-        <h4>Building blocks</h4>
-        <div class="ai-capability-tags">
-          <span>LangChain</span><span>LangGraph</span><span>FastAPI</span><span>MCP</span>
-          <span>RAG pipelines</span><span>Tool calling</span><span>Ollama</span><span>Llama</span>
-          <span>Prompt design</span><span>PostgreSQL knowledge retrieval</span>
-        </div>
-        <p>Agent workflows, API integrations, retrieval-backed applications and local model experimentation.</p>
-      </article>
-      <article class="ai-capability-card ai-capability-card--explore">
-        <span class="ai-capability-status">EXPLORING / DEEPENING</span>
-        <h4>Production AI systems</h4>
-        <div class="ai-capability-tags">
-          <span>Amazon Bedrock</span><span>Guardrails</span><span>LangSmith</span>
-          <span>Tracing & evaluation</span><span>Embeddings</span><span>Vector search</span>
-          <span>Agent security</span>
-        </div>
-        <p>Model governance, evaluation, observability and secure agent infrastructure.</p>
-      </article>
-    </div>`
+    <div class="stack-groups">
+      ${groups.map(group => `
+        <article class="stack-group stack-group--${group.tone}">
+          <header><span>${group.number} / CAPABILITY</span><h4>${group.title}</h4><p>${group.note}</p></header>
+          <div class="stack-items">${group.skills.map(([name,slug,level]) => `
+            <div class="stack-item">
+              <div class="stack-logo">${icon(slug,name)}</div>
+              <div class="stack-item-copy"><b>${name}</b><small>${level}</small></div>
+              <span class="stack-item-arrow" aria-hidden="true">↗</span>
+            </div>`).join('')}
+          </div>
+        </article>`).join('')}
+    </div>
+    <div class="stack-footnote"><span class="stack-footnote-dot"></span>Skill labels describe experience, not a percentage score. Certifications are shown separately as verified credentials.</div>`
   host.append(section)
+}
+
+function addHeroBanner() {
+  const hero = document.querySelector<HTMLElement>('.hero-section')
+  const grid = hero?.querySelector<HTMLElement>('.hero-grid')
+  if (!hero || !grid || hero.querySelector('.hero-banner-frame')) return
+  const frame = document.createElement('div')
+  frame.className = 'hero-banner-frame reveal'
+  frame.innerHTML = '<img class="hero-banner-image" src="/kowshik-banner.webp" alt="Kowshik B H — Software Developer, Cloud, DevOps, Platform and AI" fetchpriority="high"><span class="hero-banner-caption">ENGINEERING / CLOUD-NATIVE / APPLIED AI</span>'
+  hero.insertBefore(frame, grid)
+  const name = document.querySelector<HTMLElement>('.hero-copy h1')
+  const headline = document.querySelector<HTMLElement>('.hero-copy h2')
+  if (name) name.classList.add('hero-banner-redundant')
+  if (headline) headline.classList.add('hero-banner-redundant')
 }
 
 function addVisitorModes() {
@@ -126,7 +163,7 @@ function addResumeAndCollaborationActions() {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-chat-action]')
     if (!button) return
     const action = button.dataset.chatAction
-    if (action === 'resume') askPortfolio('Act as a recruiter assistant. Prepare a concise, evidence-based recruiter brief about Kowshik’s education, Guidewire experience, technical strengths, verified CKA and CKAD credentials, and relevant projects. Do not invent a downloadable resume link.')
+    if (action === 'resume') window.open('/kowshik-resume.pdf', '_blank', 'noopener,noreferrer')
     if (action === 'projects') askPortfolio('Give me a guided deep dive into Kowshik’s most relevant projects. Explain the problem, architecture, technology choices and trade-offs using only verified portfolio details.')
     if (action === 'collab') {
       const category = document.querySelector<HTMLSelectElement>('#opportunity-form select[name="category"]')
@@ -159,6 +196,7 @@ function revealOnScroll() {
 }
 
 function enhance() {
+  addHeroBanner()
   addAiSkillStory()
   addVisitorModes()
   addResumeAndCollaborationActions()
