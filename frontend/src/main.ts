@@ -550,6 +550,14 @@ function render() {
       </div>
       <div class="footer-bottom"><span>© ${new Date().getFullYear()} KOWSHIK B H. ALL RIGHTS RESERVED.</span><span>Designed with intent. Engineered with care.</span></div>
     </footer>
+    <aside class="kowshik-agent" id="kowshik-agent" aria-label="Kowshik AI guide" aria-live="polite">
+      <button class="agent-dismiss" id="agent-dismiss" type="button" aria-label="Dismiss AI guide">×</button>
+      <div class="agent-nudge">
+        <img src="/kowshik-portrait.webp" alt="" loading="lazy">
+        <div class="agent-nudge-copy"><span class="agent-nudge-kicker"><i></i> KOWSHIK'S AI GUIDE · ONLINE</span><p id="agent-nudge-question">Curious how I turn Kubernetes concepts into working systems?</p></div>
+      </div>
+      <div class="agent-nudge-actions"><button class="agent-ask" id="agent-ask" type="button">Let's explore <span>↗</span></button><button class="agent-later" id="agent-later" type="button">Maybe later</button></div>
+    </aside>
     <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top">↑<span>TOP</span></button>
   `
   renderProjectFilters()
@@ -690,6 +698,51 @@ function bindInteractions() {
   })
   document.querySelectorAll('.nav-links a').forEach(link => link.addEventListener('click', () => document.querySelector('.nav-links')?.classList.remove('open')))
   document.querySelector('#chat-launch')?.addEventListener('click', () => document.querySelector('#chat')?.scrollIntoView({ behavior: 'smooth' }))
+  const agentNudge = document.querySelector<HTMLElement>('#kowshik-agent')
+  const agentQuestion = document.querySelector<HTMLElement>('#agent-nudge-question')
+  const agentPrompts = [
+    { question: 'Curious how I turn Kubernetes concepts into reliable systems?', prompt: 'Show me how my Kubernetes and cloud-native experience connects to real engineering work.' },
+    { question: 'Want to see how an AI agent can do more than just answer questions?', prompt: 'Explain my agentic AI and RAG projects, including what makes them useful.' },
+    { question: 'Ever wondered what platform engineering looks like behind the scenes?', prompt: 'Explore my platform engineering, IDP, automation, and developer productivity interests.' },
+    { question: 'Should we explore the projects that taught me the most?', prompt: 'Give me a guided tour of my most interesting projects and the engineering decisions behind them.' },
+  ]
+  let agentPromptIndex = Math.floor(Math.random() * agentPrompts.length)
+  let agentDismissed = false
+  let agentShown = false
+  const showAgentNudge = () => {
+    if (!agentNudge || agentDismissed || agentShown || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    agentShown = true
+    if (agentQuestion) agentQuestion.textContent = agentPrompts[agentPromptIndex].question
+    agentNudge.classList.add('is-visible')
+    window.setTimeout(() => agentNudge?.classList.remove('is-visible'), 18000)
+  }
+  const nudgeDelay = 8500 + Math.floor(Math.random() * 6500)
+  window.setTimeout(showAgentNudge, nudgeDelay)
+  let nudgeScrollTriggered = false
+  window.addEventListener('scroll', () => {
+    if (!nudgeScrollTriggered && window.scrollY > 420) {
+      nudgeScrollTriggered = true
+      if (!agentShown) showAgentNudge()
+    }
+  }, { passive: true })
+  document.querySelector('#agent-dismiss')?.addEventListener('click', () => {
+    agentDismissed = true
+    agentNudge?.classList.remove('is-visible')
+  })
+  document.querySelector('#agent-later')?.addEventListener('click', () => {
+    agentNudge?.classList.remove('is-visible')
+    agentPromptIndex = (agentPromptIndex + 1) % agentPrompts.length
+    if (agentQuestion) agentQuestion.textContent = agentPrompts[agentPromptIndex].question
+    window.setTimeout(() => {
+      if (!agentDismissed && agentNudge) agentNudge.classList.add('is-visible')
+    }, 26000)
+  })
+  document.querySelector('#agent-ask')?.addEventListener('click', () => {
+    const prompt = agentPrompts[agentPromptIndex].prompt
+    agentNudge?.classList.remove('is-visible')
+    document.querySelector('#chat')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    window.setTimeout(() => sendMessage(prompt, 'Explore this with me'), 650)
+  })
   const backToTop = document.querySelector<HTMLButtonElement>('#back-to-top')
   const updateBackToTop = () => backToTop?.classList.toggle('is-visible', window.scrollY > 420)
   window.addEventListener('scroll', updateBackToTop, { passive: true })
@@ -773,7 +826,7 @@ function bindInteractions() {
       if (entry.isIntersecting) entry.target.classList.add('visible')
     })
   }, { threshold: 0.12 })
-  document.querySelectorAll('.reveal, .timeline-item, .skill-group, .cert-stage, .cert-goal-callout, .cert-ai-panel, .about-copy, .opportunity-copy, .opportunity-form, .engineering-lab-heading, .lab-panel').forEach(element => observer.observe(element))
+  document.querySelectorAll('.reveal, .timeline-item, .skill-group, .cert-stage, .cert-goal-callout, .cert-ai-panel, .about-copy, .opportunity-copy, .opportunity-form, .engineering-lab-heading, .lab-panel, .section-heading, .certifications-heading, .engineering-path-step, .footer-brand-block, .footer-connect').forEach(element => observer.observe(element))
   observeProjectCards()
 }
 
