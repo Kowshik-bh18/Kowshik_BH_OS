@@ -396,6 +396,7 @@ function render() {
             <div class="hero-actions">
               <a class="primary-button" href="#work">Explore my work ${icon('arrow')}</a>
               <a class="text-button" href="#opportunity">Work with me <span>↗</span></a>
+              <a class="text-button resume-download" href="/Kowshik_BH_Resume.pdf" download>Download resume <span>↓</span></a>
             </div>
           </div>
 
