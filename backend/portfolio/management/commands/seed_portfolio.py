@@ -94,6 +94,30 @@ class Command(BaseCommand):
                 },
             )
         Project.objects.update_or_create(
+            slug='aiml-roadmap-generator',
+            defaults={
+                'name': 'AI/ML-Based Roadmap Generator',
+                'slug': 'aiml-roadmap-generator',
+                'description': 'A personalized learning roadmap generator using large language models, retrieval-augmented generation, and vector search to map skills into practical learning paths.',
+                'technologies': ['Python', 'Django', 'RAG', 'LLM', 'Pinecone'],
+                'topics': ['AI agents', 'RAG', 'personalized learning'],
+                'category': 'AI / Agent',
+                'featured': True,
+            },
+        )
+        Project.objects.update_or_create(
+            slug='kubeagent',
+            defaults={
+                'name': 'Kubeagent',
+                'slug': 'kubeagent',
+                'description': 'A Kubernetes-focused agent and deployment automation project exploring Go and cloud-native operations.',
+                'technologies': ['Go', 'Kubernetes'],
+                'topics': ['Kubernetes', 'cloud native', 'automation'],
+                'category': 'Cloud Native',
+                'featured': True,
+            },
+        )
+        Project.objects.update_or_create(
             slug='dormitory-management-system',
             defaults={
                 'name': 'Dormitory Management System',
