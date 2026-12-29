@@ -167,7 +167,6 @@ body {
   font:600 9px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.2em;
   text-shadow:0 1px 10px #07101e;
 }
-.hero-copy h1.hero-banner-redundant,.hero-copy h2.hero-banner-redundant { display:none; }
 .hero-section .hero-grid { padding-top:8px; }
 .hero-section .hero-copy { max-width:640px; }
 .hero-section .representative { min-height:450px; }
