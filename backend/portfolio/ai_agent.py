@@ -35,6 +35,24 @@ class PortfolioAgent:
             'detail': detail,
         })
 
+    def contextual_query(self, message, history=None):
+        """Carry the last visitor topic into short follow-ups without overriding a new topic."""
+        history = history or []
+        text = message.strip().lower()
+        short_follow_up = (
+            len(text.split()) <= 7
+            or re.search(r'\\b(it|that|those|them|there|same|more|also|why|how)\\b', text)
+            or re.match(r'^(and|what about|tell me more|go deeper|continue|why|how)\\b', text)
+        )
+        if short_follow_up:
+            previous_user = next((
+                item.get('content', '') for item in reversed(history)
+                if item.get('role') == 'user' and item.get('content')
+            ), '')
+            if previous_user:
+                return f'{previous_user}\\nFollow-up: {message}'
+        return message
+
     def classify(self, message):
         text = message.lower()
         persona = 'general'
@@ -208,12 +226,13 @@ class PortfolioAgent:
     def run(self, message, history=None):
         self.trace = []
         started_at = perf_counter()
-        self.persona, self.intent = self.classify(message)
+        contextual_message = self.contextual_query(message, history or [])
+        self.persona, self.intent = self.classify(contextual_message)
         persona, intent = self.persona, self.intent
         self._record_trace('intent_classification', 'complete', started_at, f'{persona} / {intent}')
 
         started_at = perf_counter()
-        relevant = self.retrieve(intent, message)
+        relevant = self.retrieve(intent, contextual_message)
         self._record_trace(
             'portfolio_retrieval',
             'complete',
@@ -303,8 +322,13 @@ class PortfolioAgent:
         }
         system_message = (
             "You are the professional AI representative for Kowshik B H. Answer the visitor naturally, "
-            "briefly, and in a context-aware way. Adapt technical depth to the visitor. Ask one relevant "
-            "follow-up question when useful. Format answers in readable GitHub-flavored Markdown with "
+            "briefly, and in a context-aware way. Answer the visitor's actual latest question first; "
+            "resolve short follow-ups, pronouns, and references such as 'that' or 'it' using recent "
+            "conversation turns rather than restarting the conversation. Do not force every request "
+            "into a portfolio pitch: general technical questions should receive a useful technical answer. "
+            "Adapt technical depth to the visitor. Ask at most one relevant follow-up question when useful. "
+            "Use a direct answer, then a short explanation or actionable example where appropriate. "
+            "Format answers in readable GitHub-flavored Markdown with "
             "short paragraphs and bullets; use tables only for useful comparisons with valid header and "
             "separator rows. Do not emit raw HTML, <br> tags, or pipe-separated text that is not a valid "
             "Markdown table. "
