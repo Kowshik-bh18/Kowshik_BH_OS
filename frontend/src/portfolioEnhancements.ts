@@ -176,7 +176,7 @@ function addResumeAndCollaborationActions() {
 }
 
 function revealOnScroll() {
-  const selectors = '.section-heading,.timeline-item,.skill-group,.project-card,.credential-card,.engineering-path-step,.ai-capability-story,.ai-capability-card,.footer-brand-block,.footer-connect'
+  const selectors = '.section-heading,.engineering-stack,.timeline-item,.skill-group,.project-card,.credential-card,.engineering-path-step,.ai-capability-story,.ai-capability-card,.footer-brand-block,.footer-connect'
   const elements = document.querySelectorAll<HTMLElement>(selectors)
   if (!('IntersectionObserver' in window)) {
     elements.forEach(element => element.classList.add('visible'))
@@ -197,7 +197,6 @@ function revealOnScroll() {
 }
 
 function enhance() {
-  addHeroBanner()
   addAiSkillStory()
   addVisitorModes()
   addResumeAndCollaborationActions()
