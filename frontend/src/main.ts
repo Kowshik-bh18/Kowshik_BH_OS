@@ -611,11 +611,15 @@ async function sendMessage(message: string, displayMessage = message) {
     : null
   if (certificationAnswer) certificationAnswer.textContent = 'The AI guide is connecting verified credentials to the next learning goal...'
   messages.insertAdjacentHTML('beforeend', `<div class="message visitor"><span>You</span><p>${escapeHtml(displayMessage)}</p></div>`)
+  const pendingId = `assistant-pending-${crypto.randomUUID()}`
+  messages.insertAdjacentHTML('beforeend', `<div class="message assistant message-pending" id="${pendingId}" role="status"><span>AI</span><p><i></i><i></i><i></i><small>Thinking through your question…</small></p></div>`)
   setOrbStatus('Thinking')
   const input = document.querySelector<HTMLInputElement>('#chat-input')!
   const tourInput = document.querySelector<HTMLInputElement>('#tour-interest')
   const tourButton = document.querySelector<HTMLButtonElement>('#guided-tour-form button[type="submit"]')
   input.disabled = true
+  const sendButton = document.querySelector<HTMLButtonElement>('#chat-form button[type="submit"]')
+  if (sendButton) sendButton.disabled = true
   if (tourInput) tourInput.disabled = true
   if (tourButton) tourButton.disabled = true
   try {
@@ -633,6 +637,7 @@ async function sendMessage(message: string, displayMessage = message) {
       : data.ai_status === 'local'
         ? 'The live AI model is not configured; this answer uses verified portfolio information.'
         : ''
+    document.getElementById(pendingId)?.remove()
     messages.insertAdjacentHTML('beforeend', assistantMessage(answer, aiNotice))
     if (certificationAnswer) {
       certificationAnswer.innerHTML = `${aiNotice ? `<p class="message-status">${escapeHtml(aiNotice)}</p>` : ''}${renderMarkdown(answer)}`
@@ -650,11 +655,14 @@ async function sendMessage(message: string, displayMessage = message) {
       ? 'The live AI provider is not configured correctly. Check the backend provider, model, and API key settings.'
       : 'The chat service could not be reached. Check that Django is running and the frontend API URL is correct, then try again.'
     console.warn('Portfolio chat request failed.', error)
+    document.getElementById(pendingId)?.remove()
     messages.insertAdjacentHTML('beforeend', assistantMessage(failureMessage))
     if (certificationAnswer) certificationAnswer.textContent = failureMessage
     setOrbStatus('Listening')
   } finally {
+    document.getElementById(pendingId)?.remove()
     input.disabled = false
+    if (sendButton) sendButton.disabled = false
     if (tourInput) tourInput.disabled = false
     if (tourButton) tourButton.disabled = false
     input.focus()
