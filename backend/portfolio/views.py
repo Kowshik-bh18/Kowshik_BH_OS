@@ -19,6 +19,14 @@ from .slack import SlackConfigurationError, SlackDeliveryError, send_notificatio
 from .throttles import ChatAnonRateThrottle, GitHubSyncAnonRateThrottle, OpportunityAnonRateThrottle
 
 
+def _ensure_portfolio_knowledge():
+    """Populate an empty production database once and keep its RAG index current."""
+    if not Profile.objects.exists():
+        call_command('seed_portfolio', skip_github_sync=True, verbosity=0)
+    from .knowledge import sync_knowledge_base
+    sync_knowledge_base()
+
+
 def _interaction_summary(message, persona, intent, turn):
     normalized = f' {message.casefold()} '
     topic_signals = (
@@ -80,6 +88,7 @@ def _persist_agent_execution(agent):
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def profile_api(request):
+    _ensure_portfolio_knowledge()
     profile = Profile.objects.filter(is_active=True).first()
     return Response({
         'profile': ProfileSerializer(profile).data if profile else None,
@@ -122,12 +131,7 @@ def chat_api(request):
     if len(message) > 1500:
         return Response({'detail': 'Message is too long.'}, status=400)
 
-    # Bootstrap the curated profile once on a fresh production database, then keep
-    # the searchable knowledge documents synchronized with the relational portfolio data.
-    if not Profile.objects.exists():
-        call_command('seed_portfolio', skip_github_sync=True, verbosity=0)
-    from .knowledge import sync_knowledge_base
-    sync_knowledge_base()
+    _ensure_portfolio_knowledge()
 
     session_key = str(request.data.get('session_key') or 'anon')[:64]
     if session_key == 'anon':
