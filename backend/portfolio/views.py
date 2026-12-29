@@ -4,11 +4,13 @@ import requests
 import hmac
 import os
 
+from django.core.management import call_command
+
 from django.conf import settings
 from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
-from .models import AgentExecution, Profile, Experience, Education, Skill, Certification, Project, VisitorSession, Conversation, ConversationMessage, Opportunity, Notification
+from .models import AgentExecution, KnowledgeDocument, Profile, Experience, Education, Skill, Certification, Project, VisitorSession, Conversation, ConversationMessage, Opportunity, Notification
 from .serializers import ProfileSerializer, ExperienceSerializer, EducationSerializer, SkillSerializer, CertificationSerializer, ProjectSerializer, OpportunitySerializer
 from .ai_agent import PortfolioAgent
 from .github_sync import sync_github
@@ -120,6 +122,13 @@ def chat_api(request):
     if len(message) > 1500:
         return Response({'detail': 'Message is too long.'}, status=400)
 
+    # Bootstrap the curated profile once on a fresh production database, then keep
+    # the searchable knowledge documents synchronized with the relational portfolio data.
+    if not Profile.objects.exists():
+        call_command('seed_portfolio', skip_github_sync=True, verbosity=0)
+    from .knowledge import sync_knowledge_base
+    sync_knowledge_base()
+
     session_key = str(request.data.get('session_key') or 'anon')[:64]
     if session_key == 'anon':
         session_key = request.session.session_key
@@ -165,6 +174,8 @@ def chat_api(request):
         'answer': answer,
         'ai_status': agent.response_mode,
         'projects': ProjectSerializer(relevant, many=True).data,
+        'retrieval': agent.retrieval_method,
+        'knowledge_sources': len(getattr(agent, 'knowledge_results', [])),
     })
 
 
