@@ -3,7 +3,7 @@ import re
 from time import perf_counter
 
 from .llm import LLMConfigurationError, LLMProviderError, generate_response
-from .models import Profile, Experience, Education, Skill, Certification, Project
+from .models import Profile, Experience, Education, Skill, Certification, Project, KnowledgeDocument
 
 NEXT_CERTIFICATION_GOAL = 'Certified Kubernetes Security Specialist (CKS)'
 SEARCH_STOP_WORDS = {
@@ -26,6 +26,7 @@ class PortfolioAgent:
         self.persona = 'general'
         self.intent = 'explore'
         self.response_mode = 'local'
+        self.knowledge_results = []
 
     def _record_trace(self, stage, status, started_at, detail):
         self.trace.append({
@@ -73,7 +74,7 @@ class PortfolioAgent:
         elif (
             any(word in text for word in ('experience', 'background', 'education', 'skill'))
             or re.search(
-                r'\b(?:about (?:me|you|yourself|kowshik|him|your profile)|'
+                r'\b(?:about (?:me|you|yourself|kowshik|him|your profile)|may i know about kowshik|tell me about kowshik|'
                 r'who (?:are you|is kowshik))\b',
                 text,
             )
@@ -123,6 +124,40 @@ class PortfolioAgent:
             -item[0], -int(item[1].featured), -item[1].stars, item[1].name.lower()
         ))
         return [project for _, project in ranked[:4]]
+
+    def retrieve_knowledge(self, query, intent, limit=8):
+        """Rank curated database documents for grounded retrieval (no external vector service required)."""
+        terms = {
+            term for term in re.findall(r'[a-z0-9][a-z0-9+#.-]*', query.casefold())
+            if len(term) > 2 and term not in SEARCH_STOP_WORDS
+        }
+        documents = list(KnowledgeDocument.objects.all())
+        ranked = []
+        for document in documents:
+            title = document.title.casefold()
+            content = document.content.casefold()
+            tags = ' '.join(document.tags or []).casefold()
+            score = 0
+            for term in terms:
+                if term in title:
+                    score += 7
+                if term in tags:
+                    score += 5
+                if term in content:
+                    score += min(content.count(term), 4) * 2
+            if intent == 'profile' and document.source_type == 'profile':
+                score += 12
+            elif intent == 'experience' and document.source_type == 'experience':
+                score += 12
+            elif intent == 'certifications' and document.source_type == 'certification':
+                score += 12
+            elif intent == 'technical' and document.source_type in ('project', 'skill'):
+                score += 4
+            if score:
+                ranked.append((score, document))
+        ranked.sort(key=lambda item: (-item[0], item[1].source_type, item[1].title))
+        self.retrieval_method = 'postgres_knowledge_rag'
+        return [document for _score, document in ranked[:limit]]
 
     def answer(self, message, persona, intent, relevant):
         text = message.lower()
@@ -241,7 +276,8 @@ class PortfolioAgent:
         )
 
         started_at = perf_counter()
-        messages = self.build_messages(message, persona, intent, relevant, history or [])
+        self.knowledge_results = self.retrieve_knowledge(contextual_message, intent)
+        messages = self.build_messages(message, persona, intent, relevant, history or [], self.knowledge_results)
         self._record_trace(
             'context_assembly',
             'complete',
@@ -284,7 +320,7 @@ class PortfolioAgent:
         self._record_trace('response_generation', status, started_at, detail)
         return persona, intent, relevant, answer
 
-    def build_messages(self, message, persona, intent, relevant, history):
+    def build_messages(self, message, persona, intent, relevant, history, knowledge=None):
         profile = Profile.objects.filter(is_active=True).first()
         evidence = {
             'profile': {
@@ -308,6 +344,15 @@ class PortfolioAgent:
                 'name', 'issuer', 'year', 'credential_url', 'badge_image_url', 'focus_areas'
             )),
             'next_certification_goal': NEXT_CERTIFICATION_GOAL,
+            'retrieved_knowledge': [
+                {
+                    'source': document.source_type,
+                    'title': document.title,
+                    'content': document.content,
+                    'tags': document.tags,
+                }
+                for document in (knowledge or [])
+            ],
             'projects': [
                 {
                     'name': project.name,
@@ -332,6 +377,11 @@ class PortfolioAgent:
             "short paragraphs and bullets; use tables only for useful comparisons with valid header and "
             "separator rows. Do not emit raw HTML, <br> tags, or pipe-separated text that is not a valid "
             "Markdown table. "
+            "Use retrieved_knowledge as the primary portfolio evidence. For broad questions such as "
+            "'tell me about Kowshik', synthesize a concise introduction covering education, current "
+            "role, previous experience, core technical areas, projects, and verified credentials when "
+            "those facts are present. Never say there is no verified information when the supplied "
+            "knowledge contains relevant evidence. Cite project names and dates from the evidence. "
             "Ground every claim about Kowshik in the supplied verified "
             "portfolio evidence; if evidence is missing, say you do not have verified information. "
             "Never invent experience, projects, achievements, availability, or capabilities. You may "
