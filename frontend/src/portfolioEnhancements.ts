@@ -78,21 +78,6 @@ function addAiSkillStory() {
   host.append(section)
 }
 
-function addHeroBanner() {
-  const hero = document.querySelector<HTMLElement>('.hero-section')
-  const grid = hero?.querySelector<HTMLElement>('.hero-grid')
-  if (!hero || !grid || hero.querySelector('.hero-banner-frame')) return
-  const frame = document.createElement('div')
-  frame.className = 'hero-banner-frame reveal'
-  frame.innerHTML = '<img class="hero-banner-image" src="/kowshik-banner.webp" alt="Kowshik B H — Software Developer, Cloud, DevOps, Platform and AI" fetchpriority="high"><span class="hero-banner-caption">ENGINEERING / CLOUD-NATIVE / APPLIED AI</span>'
-  frame.querySelector('img')?.addEventListener('error', () => frame.remove(), { once: true })
-  hero.insertBefore(frame, grid)
-  const name = document.querySelector<HTMLElement>('.hero-copy h1')
-  const headline = document.querySelector<HTMLElement>('.hero-copy h2')
-  if (name) name.classList.add('hero-banner-redundant')
-  if (headline) headline.classList.add('hero-banner-redundant')
-}
-
 function addVisitorModes() {
   const suggestions = document.querySelector<HTMLElement>('.chat-suggestions')
   if (!suggestions || suggestions.querySelector('.visitor-mode-chip')) return
