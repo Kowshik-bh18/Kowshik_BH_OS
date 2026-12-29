@@ -710,7 +710,7 @@ function bindInteractions() {
   let agentDismissed = false
   let agentShown = false
   const showAgentNudge = () => {
-    if (!agentNudge || agentDismissed || agentShown || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!agentNudge || agentDismissed || agentShown) return
     agentShown = true
     if (agentQuestion) agentQuestion.textContent = agentPrompts[agentPromptIndex].question
     agentNudge.classList.add('is-visible')
