@@ -36,33 +36,29 @@ class Command(BaseCommand):
                 'leetcode_url': 'https://leetcode.com/u/kbh_6281',
             },
         )
-        Experience.objects.all().delete()
-        Experience.objects.create(
-            company='Guidewire Software',
-            role='Automation Engineer Intern',
-            start_date='Jun 2026',
-            end_date='Present',
-            location='Bengaluru, India',
-            summary='Developing Python and Bash automation for AWS and Kubernetes workflows, contributing to agentic AI solutions, supporting CI/CD pipelines, and collaborating in an Agile environment.',
-            order=1,
+        Experience.objects.update_or_create(
+            company='Guidewire Software', role='Automation Engineer Intern',
+            defaults={
+                'start_date': 'Jun 2026', 'end_date': 'Present', 'location': 'Bengaluru, India',
+                'summary': 'Developing Python and Bash automation for AWS and Kubernetes workflows, contributing to agentic AI solutions, supporting CI/CD pipelines, and collaborating in an Agile environment.',
+                'order': 1,
+            },
         )
-        Experience.objects.create(
-            company='Edufu Technologies (CampusPe)',
-            role='Generative AI Intern',
-            start_date='Feb 2026',
-            end_date='May 2026',
-            summary='Built LLM and RAG systems, developed backend services and REST APIs for AI features, and applied prompt engineering to LLM workflows.',
-            order=2,
+        Experience.objects.update_or_create(
+            company='Edufu Technologies (CampusPe)', role='Generative AI Intern',
+            defaults={
+                'start_date': 'Feb 2026', 'end_date': 'May 2026',
+                'summary': 'Built LLM and RAG systems, developed backend services and REST APIs for AI features, and applied prompt engineering to LLM workflows.',
+                'order': 2,
+            },
         )
-        Education.objects.all().delete()
-        Education.objects.create(
+        Education.objects.update_or_create(
             institution='CMR Institute of Technology',
-            degree='Bachelor of Engineering in Computer Science and Engineering',
-            period='2022 - 2026',
-            location='Bengaluru, India',
-            details='CGPA: 9.03',
+            defaults={
+                'degree': 'Bachelor of Engineering in Computer Science and Engineering',
+                'period': '2022 - 2026', 'location': 'Bengaluru, India', 'details': 'CGPA: 9.03',
+            },
         )
-        Skill.objects.all().delete()
         skill_groups = {
             'Languages': ['Python', 'Java', 'JavaScript', 'Go', 'C'],
             'Backend': ['Django', 'REST APIs', 'PostgreSQL', 'MySQL', 'SQLite'],
@@ -71,9 +67,8 @@ class Command(BaseCommand):
         }
         for category, names in skill_groups.items():
             for name in names:
-                Skill.objects.create(name=name, category=category, level=88 if category in ('Languages', 'Cloud & DevOps') else 82)
-        Certification.objects.all().delete()
-        Certification.objects.bulk_create([
+                Skill.objects.update_or_create(name=name, category=category, defaults={'level': 88 if category in ('Languages', 'Cloud & DevOps') else 82})
+        for credential in [
             Certification(
                 name='Certified Kubernetes Administrator (CKA)',
                 issuer='The Linux Foundation',
@@ -88,7 +83,16 @@ class Command(BaseCommand):
                 badge_image_url='https://images.credly.com/images/cc8adc83-1dc6-4d57-8e20-22171247e052/linkedin_thumb_blob',
                 focus_areas='Kubernetes application resources, core primitives, observability, networking, and persistent state',
             ),
-        ])
+        ]:
+            Certification.objects.update_or_create(
+                name=credential.name,
+                defaults={
+                    'issuer': credential.issuer, 'year': credential.year,
+                    'credential_url': credential.credential_url,
+                    'badge_image_url': credential.badge_image_url,
+                    'focus_areas': credential.focus_areas,
+                },
+            )
         Project.objects.update_or_create(
             slug='dormitory-management-system',
             defaults={
