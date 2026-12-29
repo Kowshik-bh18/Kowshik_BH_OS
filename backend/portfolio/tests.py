@@ -272,7 +272,7 @@ class GroqProviderTests(SimpleTestCase):
         self.assertEqual(args[0], 'https://api.groq.com/openai/v1/chat/completions')
         self.assertEqual(kwargs['headers']['Authorization'], 'Bearer test-secret')
         self.assertEqual(kwargs['json']['model'], 'openai/gpt-oss-20b')
-        self.assertEqual(kwargs['json']['max_completion_tokens'], 600)
+        self.assertEqual(kwargs['json']['max_completion_tokens'], 900)
 
     @patch.dict('os.environ', {
         'LLM_PROVIDER': 'groq',
